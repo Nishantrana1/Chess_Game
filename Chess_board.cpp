@@ -14,10 +14,10 @@ int main()
     if (!font.openFromFile("C:/Windows/Fonts/arial.ttf"))
     return -1;
     Text text(font, "Hello Chess!", 32);
-    text.setFillColor(Color::Black);
-    text.setPosition({200.f, 20.f});
+    text.setFillColor(Color::White);
+    text.setPosition({240.f, 20.f});
 
-    // row naming
+    // col naming
     Text label(font,"",24);
     label.setFillColor(Color::White);
 
@@ -64,6 +64,12 @@ int main()
     label.setPosition({margin + col * tile + tile / 2.f - 7.f, top + 8 * tile + 5.f});
     window.draw(label);
     }
+    for(int row=0;row<8;row++){
+    label.setString(to_string(8 - row));
+    label.setPosition({margin / 2.f - 5.f, top + row * tile + tile / 2.f - 15.f});
+    window.draw(label);
+    }
+
         window.draw(text);
         window.display();
     }

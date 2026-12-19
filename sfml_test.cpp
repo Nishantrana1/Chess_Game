@@ -4,15 +4,24 @@ using namespace std;
 int main()
 {
     RenderWindow window(
-        VideoMode({800, 800}),
+        VideoMode({600, 700}),
         "Chess Board"
     );
 
+    // Main text for Board
+    Font font;
+    if (!font.openFromFile("C:/Windows/Fonts/arial.ttf"))
+    return -1;
+    Text text(font, "Hello Chess!", 32);
+    text.setFillColor(sf::Color::White);
+    text.setPosition({200.f, 20.f});
+
+    // Main board 
     RectangleShape block({500.f,500.f});
-    block.setFillColor(Color::Green);
-    block.setPosition({300.f, 300.f});
+    block.setFillColor(Color(0, 204, 0));
+    block.setPosition({50.f, 100.f});
     block.setOutlineColor(Color::White);
-    block.setOutlineThickness(3.f);
+    block.setOutlineThickness(20.f);
 
     while (window.isOpen())
     {
@@ -25,6 +34,7 @@ int main()
 
         window.clear(Color::Black);
         window.draw(block);
+        window.draw(text);
         window.display();
     }
 

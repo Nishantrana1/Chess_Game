@@ -16,7 +16,7 @@ int main()
     text.setFillColor(sf::Color::White);
     text.setPosition({200.f, 20.f});
 
-    // Main board 
+    // Main board
     RectangleShape block({500.f,500.f});
     block.setFillColor(Color(0, 204, 0));
     block.setPosition({50.f, 100.f});

@@ -5,7 +5,7 @@ using namespace std;
 int main()
 {
     RenderWindow window(
-        VideoMode({600, 700}),
+        VideoMode({680, 780}),
         "Chess Board"
     );
 
@@ -14,16 +14,25 @@ int main()
     if (!font.openFromFile("C:/Windows/Fonts/arial.ttf"))
     return -1;
     Text text(font, "Hello Chess!", 32);
-    text.setFillColor(sf::Color::White);
+    text.setFillColor(Color::Black);
     text.setPosition({200.f, 20.f});
 
+    // row naming
+    Text label(font,"",24);
+    label.setFillColor(Color::White);
+
+
+    const float top = 100.f;   // space above the board for the title
+      
+    const float margin = 40.f;    // space for labels
+
     // Main board 
-    const float tile=100.f;
+    const float tile = 75.f; 
     RectangleShape square({tile,tile});
     
 
     //calling the main loop;
-  //  auto board = createBoard();
+    //auto board = createBoard();
     while (window.isOpen())
     {
         // if we cut from top then window goes off
@@ -35,21 +44,26 @@ int main()
 
         window.clear(Color::Black);
     //Main loop for the Board gird
-    for (int row = 0; row < 8; row++)
-    {
-    for (int col = 0; col < 8; col++)
-      {
-        square.setPosition({col * tile, row * tile});
-    if((row+col)%2==0){
-            square.setFillColor(Color(255, 255, 255));
-    }else{
-
-        square.setFillColor(Color(0, 204, 0));
-    }
-      }
-        window.draw(square);
+    for (int row = 0; row < 8; row++){
+    for (int col = 0; col < 8; col++) {
+        square.setPosition({margin + col * tile, top + row * tile});
+         
+        if((row+col)%2==0){
+         square.setFillColor(Color(255, 255, 255));
         }
-  
+        else{
+        square.setFillColor(Color(0, 204, 0));}
+        window.draw(square);
+         }
+        }
+
+
+
+    for (int col = 0; col < 8; col++){
+    label.setString(string(1, 'a' + col));
+    label.setPosition({margin + col * tile + tile / 2.f - 7.f, top + 8 * tile + 5.f});
+    window.draw(label);
+    }
         window.draw(text);
         window.display();
     }

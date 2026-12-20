@@ -43,13 +43,68 @@ int main() {
   Sprite sprite(textures['P']);
 
 
+  int selRow = -1;
+  int selCol = -1;
+
+  // white always start the chess means it's white turn
+  bool whiteTurn = true;
+
+
   // calling the main loop;
   while (window.isOpen()) {
     // if we cut from top then window goes off
     while (const optional event = window.pollEvent()) {
-      if (event->is<Event::Closed>())
-        window.close();
+      if (event->is<Event::Closed>())   
+       window.close();
+   
+
+
+      // adding the Mouse click in it
+      if (const auto* click = event->getIf<Event::MouseButtonPressed>()){
+      if (click->button == Mouse::Button::Left){
+        float x = click->position.x;
+        float y = click->position.y;
+
+        // ignore clicks outside the board
+      if (x >= margin && x < margin + 8 * tile &&
+            y >= top    && y < top + 8 * tile){
+            int col = (x - margin) / tile;
+            int row = (y - top) / tile;
+
+
+    // nothing is selected yet
+    if (selRow == -1){
+    char piece = board[row][col];
+    bool isWhitePiece=isupper(piece);
+
+    if (piece != ' ' && isWhitePiece == whiteTurn)
+    {
+        selRow = row;
+        selCol = col;
     }
+  }
+    else{
+    // click on the same place do nothing;
+    if(row==selRow&& col==selCol){
+      selRow=-1;
+      selCol=-1;
+    }
+    else{
+      // if the square is different then move the square;
+      board[row][col] = board[selRow][selCol];
+      board[selRow][selCol] = ' ';
+      selRow = -1;
+      selCol = -1;
+      whiteTurn = !whiteTurn; //switch player;
+    }
+  }
+
+
+        }
+    }
+} }
+    
+
 
     window.clear(Color::Black);
     // Main loop for the Board gird
@@ -60,7 +115,7 @@ int main() {
         if ((row + col) % 2 == 0) {
           square.setFillColor(Color(255, 255, 255));
         } else {
-          square.setFillColor(Color(0, 204, 0));
+          square.setFillColor(Color(96, 96, 96));
         }
         window.draw(square);
 
@@ -78,13 +133,14 @@ int main() {
         window.draw(sprite);
       }
     }
-
+    // for the col name
     for (int col = 0; col < 8; col++) {
       label.setString(string(1, 'a' + col));
       label.setPosition(
           {margin + col * tile + tile / 2.f - 7.f, top + 8 * tile + 5.f});
       window.draw(label);
     }
+    // for the row number name
     for (int row = 0; row < 8; row++) {
       label.setString(to_string(8 - row));
       label.setPosition(

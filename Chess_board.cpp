@@ -11,7 +11,7 @@ int main() {
   Font font;
   if (!font.openFromFile("C:/Windows/Fonts/arial.ttf"))
     return -1;
-  Text text(font, "Hello Chess!", 32);
+  Text text(font, "", 32);
   text.setFillColor(Color::White);
   text.setPosition({240.f, 20.f});
 
@@ -105,7 +105,7 @@ int main() {
 } }
     
 
-
+    // outside boarder of chess is set to black;
     window.clear(Color::Black);
     // Main loop for the Board gird
     for (int row = 0; row < 8; row++) {
@@ -148,6 +148,11 @@ int main() {
       window.draw(label);
     }
 
+    // Turn wise text appear at top.
+    if (whiteTurn)
+    text.setString("White's turn");
+    else
+    text.setString("Black's turn");
     window.draw(text);
     window.display();
   }

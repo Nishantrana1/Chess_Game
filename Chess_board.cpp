@@ -91,9 +91,12 @@ int main() {
       selCol=-1;
     }
     else{
-      // if the square is different then move the square;
+      // if the square is different then move the piece;
+      if(isLegalMove())
+    {
       board[row][col] = board[selRow][selCol];
       board[selRow][selCol] = ' ';
+    }
       selRow = -1;
       selCol = -1;
       whiteTurn = !whiteTurn; //switch player;

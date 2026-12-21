@@ -1,6 +1,7 @@
 #include <SFML/Graphics.hpp>
 #include <bits/stdc++.h>
 #include "setup.h"
+#include "rules.h"
 
 using namespace sf;
 using namespace std;

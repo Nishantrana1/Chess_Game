@@ -92,7 +92,7 @@ int main() {
     }
     else{
       // if the square is different then move the piece;
-      if(isLegalMove())
+      if(isLegalMove(board,selRow,selCol,row,col))
     {
       board[row][col] = board[selRow][selCol];
       board[selRow][selCol] = ' ';

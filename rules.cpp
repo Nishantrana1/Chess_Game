@@ -31,6 +31,10 @@ bool pawnMove  (const Board& b, int fr, int fc, int tr, int tc) {
     else if(dc ==0 && fr==startRow && dr== 2*dir &&b[fr + dir][fc] == ' ' && target==' '){
         return true;
     }
+    // pawn cut side piece
+    if(abs(dc)==1 &&dr==dir && target!=' '&& isWhite(piece)!=isWhite(target)){
+        return true;
+    }
 
     return false;
 }

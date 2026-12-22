@@ -47,6 +47,11 @@ int main() {
   int selRow = -1;
   int selCol = -1;
 
+// these variable for the promotion when a pawn reach 
+  bool promoting = false;
+  int promoRow = -1;
+  int promoCol = -1;
+
   // white always start the chess means it's white turn
   bool whiteTurn = true;
 
@@ -57,17 +62,32 @@ int main() {
     while (const optional event = window.pollEvent()) {
       if (event->is<Event::Closed>())   
        window.close();
-   
-
-
-      // adding the Mouse click in it
-      if (const auto* click = event->getIf<Event::MouseButtonPressed>()){
-      if (click->button == Mouse::Button::Left){
+   if (const auto* click = event->getIf<Event::MouseButtonPressed>())
+{
+    if (click->button == Mouse::Button::Left)
+    {
         float x = click->position.x;
         float y = click->position.y;
 
-        // ignore clicks outside the board
-      if (x >= margin && x < margin + 8 * tile &&
+        if (promoting)
+        {
+            // popup click
+            float boxX = margin + 2 * tile;
+            float boxY = top + 3.5f * tile;
+
+            if (x >= boxX && x < boxX + 4 * tile && y >= boxY && y < boxY + tile)
+            {
+                int index = (x - boxX) / tile;
+                string choices = "qrbn";
+                char pick = choices[index];
+
+                bool white = isupper(board[promoRow][promoCol]);
+                board[promoRow][promoCol] = white ? (char)toupper(pick) : pick;
+                promoting = false;
+            }
+        }
+          // ignore clicks outside the board
+      else if (x >= margin && x < margin + 8 * tile &&
             y >= top    && y < top + 8 * tile){
             int col = (x - margin) / tile;
             int row = (y - top) / tile;
@@ -85,24 +105,71 @@ int main() {
     }
   }
     else{
-    // click on the same place do nothing;
-    if(row==selRow&& col==selCol){
-      selRow=-1;
-      selCol=-1;
-    }
-    else{
-      // if the square is different then move the piece;
-      // connecting the rules file to the main chess_board file.
-      if(isLegalMove(board,selRow,selCol,row,col))
+     if (promoting)
+{
+    // popup pick the piece
+    float x = click->position.x;
+    float y = click->position.y;
+
+    float boxX = margin + 2 * tile;
+    float boxY = top + 3.5f * tile;
+
+    if (x >= boxX && x < boxX + 4 * tile && y >= boxY && y < boxY + tile)
     {
-      board[row][col] = board[selRow][selCol];
-      board[selRow][selCol] = ' ';
+        int index = (x - boxX) / tile;
+        string choices = "qrbn";
+        char pick = choices[index];
+
+        bool white = isupper(board[promoRow][promoCol]);
+        board[promoRow][promoCol] = white ? (char)toupper(pick) : pick;
+        promoting = false;
     }
-      selRow = -1;
-      selCol = -1;
-      whiteTurn = !whiteTurn; //switch player;
+}
+else
+{
+    
+    if (selRow == -1)
+    {
+        char piece = board[row][col];
+        bool isWhitePiece = isupper(piece);
+
+        if (piece != ' ' && isWhitePiece == whiteTurn)
+        {
+            selRow = row;
+            selCol = col;
+        }
     }
-  }
+    else
+    {
+        if (row == selRow && col == selCol)
+        {
+            selRow = -1;
+            selCol = -1;
+        }
+        else
+        {
+            if (isLegalMove(board, selRow, selCol, row, col))
+            {
+                board[row][col] = board[selRow][selCol];
+                board[selRow][selCol] = ' ';
+
+                char moved = board[row][col];
+                if ((moved == 'P' && row == 0) || (moved == 'p' && row == 7))
+                {
+                    promoting = true;
+                    promoRow = row;
+                    promoCol = col;
+                }
+
+                whiteTurn = !whiteTurn;
+                if (promoting){
+                text.setString("Choose a piece");}
+            }
+            selRow = -1;
+            selCol = -1;
+        }
+    }
+}
 
 
         }
@@ -138,6 +205,33 @@ int main() {
         window.draw(sprite);
       }
     }
+
+    // the part where a window appear for piece choices
+    if (promoting){
+    // 1. dark overlay on the board
+    RectangleShape overlay({8 * tile, 8 * tile});
+    overlay.setPosition({margin, top});
+    overlay.setFillColor(Color(0, 0, 0, 150));
+    window.draw(overlay);
+
+    // 2. light box behind the 4 choices
+    RectangleShape box({4 * tile, tile});
+    box.setPosition({margin + 2 * tile, top + 3.5f * tile});
+    box.setFillColor(Color(240, 240, 240));
+    window.draw(box);
+
+    bool white = isupper(board[promoRow][promoCol]);
+    string choices = "qrbn";
+
+    for (int i = 0; i < 4; i++){
+    char ch = white ? (char)toupper(choices[i]) : choices[i];
+    sprite.setTexture(textures[ch]);
+    sprite.setScale({tile / textures[ch].getSize().x,
+                     tile / textures[ch].getSize().y});
+    sprite.setPosition({margin + (2 + i) * tile, top + 3.5f * tile});
+    window.draw(sprite);
+}
+}
     // for the col name
     for (int col = 0; col < 8; col++) {
       label.setString(string(1, 'a' + col));
@@ -152,15 +246,17 @@ int main() {
           {margin / 2.f - 5.f, top + row * tile + tile / 2.f - 15.f});
       window.draw(label);
     }
-
     // Turn wise text appear at top.
     if (whiteTurn)
     text.setString("White's turn");
     else
     text.setString("Black's turn");
+    if (promoting)
+    text.setString("Choose a piece");
+
     window.draw(text);
     window.display();
-  }
+  }}
 
   return 0;
 }

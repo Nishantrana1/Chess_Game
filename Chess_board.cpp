@@ -150,8 +150,6 @@ else
         {
             if (isLegalMove(board, selRow, selCol, row, col))
             {
-                if (target != ' ' && isWhite(piece) == isWhite(target)){
-                return false;}
                 board[row][col] = board[selRow][selCol];
                 board[selRow][selCol] = ' ';
 

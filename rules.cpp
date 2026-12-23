@@ -25,7 +25,7 @@ bool pathClear(const Board& b, int fr, int fc, int tr, int tc)
 bool rookMove  (const Board& b, int fr, int fc, int tr, int tc) {
     int dr=tr-fr;
     int dc=tc-fc;
-    if((dc==0 || dr==0) && !(dr==0 && dr==0) &&pathClear(b, fr, fc, tr, tc)){
+    if((dc==0 || dr==0) && !(dr==0 && dc==0) &&pathClear(b, fr, fc, tr, tc)){
         return true;
     }
     return false; }
@@ -38,16 +38,20 @@ bool bishopMove(const Board& b, int fr, int fc, int tr, int tc) {
     return true;} 
     return false; }
 
+
+// king move function
+bool kingMove  (const Board& b, int fr, int fc, int tr, int tc) {
+    int dr = abs(tr - fr);
+    int dc = abs(tc - fc); 
+    return dr<=1&& dc<=1 && !(dr==0&&dc==0);
+}
+
 // knight move function.
 bool knightMove(const Board& b, int fr, int fc, int tr, int tc) {
     int dr = abs(tr - fr);
     int dc = abs(tc - fc);
     return (dr == 2 && dc == 1) || (dr == 1 && dc == 2);}
 
-
-
-// kind move function
-bool kingMove  (const Board& b, int fr, int fc, int tr, int tc) { return false; }
 
 // pawn move function
 bool pawnMove  (const Board& b, int fr, int fc, int tr, int tc) {

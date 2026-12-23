@@ -6,11 +6,30 @@ typedef vector<vector<char>> Board;
 
 
 bool isWhite(char p) { return isupper(p); }
+// true if every square strictly BETWEEN start and end is empty
+bool pathClear(const Board& b, int fr, int fc, int tr, int tc)
+{
+    int stepR = (tr > fr) - (tr < fr);
+    int stepC = (tc > fc) - (tc < fc);
 
-// each piece function..
+    int r = fr + stepR;
+    int c = fc + stepC;
+    while (r != tr || c != tc)
+    {
+        if (b[r][c] != ' ') return false;
+        r += stepR;
+        c += stepC;
+    }
+    return true;
+}
 bool rookMove  (const Board& b, int fr, int fc, int tr, int tc) { return false; }
 bool bishopMove(const Board& b, int fr, int fc, int tr, int tc) { return false; }
-bool knightMove(const Board& b, int fr, int fc, int tr, int tc) { return false; }
+
+bool knightMove(const Board& b, int fr, int fc, int tr, int tc) {
+    int dr = abs(tr - fr);
+    int dc = abs(tc - fc);
+    return (dr == 2 && dc == 1) || (dr == 1 && dc == 2);}
+
 bool kingMove  (const Board& b, int fr, int fc, int tr, int tc) { return false; }
 
 
@@ -43,8 +62,13 @@ bool pawnMove  (const Board& b, int fr, int fc, int tr, int tc) {
 
 bool isLegalMove(const vector<vector<char>>& board,int fr, int fc, int tr, int tc)
 {
+    
     char piece=board[fr][fc];
     char target=board[tr][tc];
+
+    // can't capture out own piece
+    if (target != ' ' && isWhite(piece) == isWhite(target)){
+    return false;}
 
 
  switch (tolower(piece))

@@ -40,9 +40,31 @@ bool bishopMove(const Board& b, int fr, int fc, int tr, int tc) {
 
 
 // king move function
-bool kingMove  (const Board& b, int fr, int fc, int tr, int tc) {
-    int dr = abs(tr - fr);
-    int dc = abs(tc - fc); 
+bool kingMove  (const Board& b, int fr, int fc, int tr, int tc, const CastleState& cs) {
+    int sr = tr - fr;      // signed
+    int sc = tc - fc;
+    int dr = abs(sr);      // absolute
+    int dc = abs(sc);
+    char piece = b[fr][fc];
+    // white kingside 
+    if (piece == 'K' && fr == 7 && fc == 4 && dr == 0 && dc == 2 && !cs.wKingMoved && !cs.wRookHMoved && b[7][7] == 'R' && b[7][5] == ' ' && b[7][6] == ' '){
+        return true;
+    }
+
+    // white queenside
+    if (piece == 'K' && fr == 7 && fc == 4 && dr == 0 && dc == -2 && !cs.wKingMoved && !cs.wRookAMoved && b[7][0] == 'R' && b[7][1] == ' ' && b[7][2] == ' '&& b[7][3] == ' '){
+        return true;
+    }
+
+    // black kingside
+    if (piece == 'k' && fr == 0 && fc == 4 && dr == 0 && dc == 2 && !cs.bKingMoved && !cs.bRookHMoved && b[0][7] == 'r' && b[0][5] == ' ' && b[0][6] == ' '){
+        return true;
+    }
+
+    // black queenside
+    if (piece == 'k' && fr == 0 && fc == 4 && dr == 0 && dc == -2 && !cs.bKingMoved && !cs.bRookAMoved && b[0][0] == 'r' && b[0][1] == ' ' && b[0][2] == ' '&& b[0][3] == ' '){
+        return true;
+    }
     return dr<=1&& dc<=1 && !(dr==0&&dc==0);
 }
 
@@ -81,7 +103,7 @@ bool pawnMove  (const Board& b, int fr, int fc, int tr, int tc) {
 
 
 
-bool isLegalMove(const vector<vector<char>>& board,int fr, int fc, int tr, int tc)
+bool isLegalMove(const vector<vector<char>>& board,int fr, int fc, int tr, int tc, const CastleState& cs)
 {
     
     char piece=board[fr][fc];
@@ -98,7 +120,7 @@ bool isLegalMove(const vector<vector<char>>& board,int fr, int fc, int tr, int t
         case 'b': return bishopMove(board, fr, fc, tr, tc);
         case 'q': return rookMove(board, fr, fc, tr, tc) || bishopMove(board, fr, fc, tr, tc);
         case 'n': return knightMove(board, fr, fc, tr, tc);
-        case 'k': return kingMove(board, fr, fc, tr, tc);
+        case 'k': return kingMove(board, fr, fc, tr, tc,cs);
         case 'p': return pawnMove(board, fr, fc, tr, tc);
     }
 

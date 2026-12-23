@@ -148,11 +148,41 @@ else
         }
         else
         {
-            if (isLegalMove(board, selRow, selCol, row, col))
+            CastleState cs;
+            if (isLegalMove(board, selRow, selCol, row, col,cs))
             {
                 board[row][col] = board[selRow][selCol];
                 board[selRow][selCol] = ' ';
 
+
+
+            // castling: the king moved two squares, so move the rook as well
+            if (tolower(board[row][col]) == 'k' && abs(col - selCol) == 2){
+            if (col == 6)   // kingside
+            {
+            board[row][5] = board[row][7];
+            board[row][7] = ' ';}
+            else            // queenside, col == 2
+            {
+            board[row][3] = board[row][0];
+            board[row][0] = ' ';}}
+
+
+
+    //update the "has moved" flags
+    if (selRow == 7 && selCol == 4) cs.wKingMoved = true;
+    if (selRow == 0 && selCol == 4) cs.bKingMoved = true;
+
+    if ((selRow == 7 && selCol == 0) || (row == 7 && col == 0)) cs.wRookAMoved = true;
+    if ((selRow == 7 && selCol == 7) || (row == 7 && col == 7)) cs.wRookHMoved = true;
+    if ((selRow == 0 && selCol == 0) || (row == 0 && col == 0)) cs.bRookAMoved = true;
+    if ((selRow == 0 && selCol == 7) || (row == 0 && col == 7)) cs.bRookHMoved = true;
+
+
+
+
+
+                //promotion check
                 char moved = board[row][col];
                 if ((moved == 'P' && row == 0) || (moved == 'p' && row == 7))
                 {
@@ -160,7 +190,8 @@ else
                     promoRow = row;
                     promoCol = col;
                 }
-
+                
+                // Switch player
                 whiteTurn = !whiteTurn;
                 if (promoting){
                 text.setString("Choose a piece");}

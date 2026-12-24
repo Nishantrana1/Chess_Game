@@ -103,6 +103,78 @@ bool pawnMove  (const Board& b, int fr, int fc, int tr, int tc) {
 
 
 
+// true if any piece of the given color could capture on square (r, c)
+bool isSquareAttacked(const Board& b, int r, int c, bool byWhite)
+{
+    for (int fr = 0; fr < 8; fr++)
+    {
+        for (int fc = 0; fc < 8; fc++)
+        {
+            char p = b[fr][fc];
+            if (p == ' ' || isWhite(p) != byWhite) continue;
+
+            switch (tolower(p))
+            {
+                case 'p':
+                {
+                    int dir = byWhite ? -1 : 1;
+                    if (r - fr == dir && abs(c - fc) == 1) return true;
+                    break;
+                }
+                case 'n': if (knightMove(b, fr, fc, r, c)) return true; break;
+                case 'b': if (bishopMove(b, fr, fc, r, c)) return true; break;
+                case 'r': if (rookMove(b, fr, fc, r, c))   return true; break;
+                case 'q': if (rookMove(b, fr, fc, r, c) || bishopMove(b, fr, fc, r, c)) return true; break;
+                case 'k':
+                    if (abs(r - fr) <= 1 && abs(c - fc) <= 1) return true;
+                    break;
+            }
+        }
+    }
+    return false;
+}
+
+
+
+bool isInCheck(const Board& b, bool white)
+{
+    // 1. loop over the board to find the king: 'K' if white, 'k' if black
+    // 2. return isSquareAttacked(b, kingRow, kingCol, !white);
+    //    (the king is attacked by the OPPOSITE color)
+    return false;
+}
+
+
+
+bool leavesKingInCheck(const Board& b, int fr, int fc, int tr, int tc)
+{
+    Board copy = b;                  // a full copy
+    copy[tr][tc] = copy[fr][fc];
+    copy[fr][fc] = ' ';
+    return isInCheck(copy, isWhite(b[fr][fc]));
+}
+
+// the real "legal move" the GUI should use from now on
+bool isFullyLegal(const Board& b, int fr, int fc, int tr, int tc, const CastleState& cs)
+{
+    return isLegalMove(b, fr, fc, tr, tc, cs) && !leavesKingInCheck(b, fr, fc, tr, tc);
+}
+
+
+
+bool hasAnyLegalMove(const Board& b, bool white, const CastleState& cs)
+{
+    // for every square (fr, fc) holding a piece of this color:
+    //     for every destination (tr, tc):
+    //         if (isFullyLegal(b, fr, fc, tr, tc, cs)) return true;
+    return false;   // no move found
+}
+
+
+
+
+
+// main function that call the piece move functions.
 bool isLegalMove(const vector<vector<char>>& board,int fr, int fc, int tr, int tc, const CastleState& cs)
 {
     

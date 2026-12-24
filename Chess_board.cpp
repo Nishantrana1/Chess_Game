@@ -108,6 +108,12 @@ int main() {
 
                 bool white = isupper(board[promoRow][promoCol]);
                 board[promoRow][promoCol] = white ? (char)toupper(pick) : pick;
+
+                int gain = pieceValue(board[promoRow][promoCol]) - 1;   // new piece value minus the pawn
+                if (white) whiteScore += gain;
+                else       blackScore += gain;
+
+
                 promoting = false;
             }
         }

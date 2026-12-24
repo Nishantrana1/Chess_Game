@@ -50,6 +50,10 @@ int main() {
   const float tile = 75.f;
   RectangleShape square({tile, tile});
 
+ // game over flag;
+  bool gameOver = false;
+    string gameOverText = "";
+
   
   // Getting Input from the setup.h file.
   auto board = createBoard();
@@ -80,16 +84,18 @@ int main() {
   int whiteScore = 0;   // points white has captured
   int blackScore = 0;   // points black has captured
 
-
+ CastleState cs;
   // calling the main loop;
   while (window.isOpen()) {
+
     // if we cut from top then window goes off
     while (const optional event = window.pollEvent()) {
       if (event->is<Event::Closed>())   
        window.close();
+
    if (const auto* click = event->getIf<Event::MouseButtonPressed>())
 {
-    if (click->button == Mouse::Button::Left)
+    if (click->button == Mouse::Button::Left && !gameOver)
     {
         float x = click->position.x;
         float y = click->position.y;
@@ -185,8 +191,8 @@ else
         }
         else
         {
-            CastleState cs;
-            if (isLegalMove(board, selRow, selCol, row, col,cs))
+           
+            if (isFullyLegal(board, selRow, selCol, row, col,cs))
             {
                 // store the captured piece and then convert it into the value;
                 char captured = board[row][col];
@@ -251,7 +257,27 @@ else
 
         }
     }
-} }
+}
+ }
+
+
+
+
+    bool whiteInCheck = isInCheck(board, true);
+    bool blackInCheck = isInCheck(board, false);
+
+    if (!promoting && !gameOver && !hasAnyLegalMove(board, whiteTurn, cs))
+    {
+        gameOver = true;
+        bool inCheck = whiteTurn ? whiteInCheck : blackInCheck;
+        if (inCheck) gameOverText = whiteTurn ? "Checkmate! Black wins" : "Checkmate! White wins";
+        else         gameOverText = "Stalemate: draw";
+    }
+
+
+
+
+
     
 
     // outside boarder of chess is set to black;
@@ -261,12 +287,16 @@ else
       for (int col = 0; col < 8; col++) {
         square.setPosition({margin + col * tile, top + row * tile});
 
-        if ((row + col) % 2 == 0) {
-          square.setFillColor(Color(255, 255, 255));
-        } else {
-          square.setFillColor(Color(96, 96, 96));
-        }
-        window.draw(square);
+    if (board[row][col] == 'K' && whiteInCheck)
+    square.setFillColor(Color(220, 50, 50));          // red
+else if (board[row][col] == 'k' && blackInCheck)
+    square.setFillColor(Color(220, 50, 50));          // red
+else if ((row + col) % 2 == 0)
+    square.setFillColor(Color(255, 255, 255));        // white
+else
+    square.setFillColor(Color(96, 96, 96));           // grey
+
+window.draw(square);
 
 
 
@@ -330,7 +360,8 @@ else
     text.setString("Black's Turn");
     if (promoting)
     text.setString("Choose a piece");
-
+    if (gameOver)                          // new, it must come last
+    text.setString(gameOverText);
     window.draw(text);
 
 

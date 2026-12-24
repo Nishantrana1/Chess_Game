@@ -135,14 +135,24 @@ bool isSquareAttacked(const Board& b, int r, int c, bool byWhite)
 }
 
 
-
+// check if the king in check?
 bool isInCheck(const Board& b, bool white)
 {
-    // 1. loop over the board to find the king: 'K' if white, 'k' if black
-    // 2. return isSquareAttacked(b, kingRow, kingCol, !white);
-    //    (the king is attacked by the OPPOSITE color)
-    return false;
+    char king = white ? 'K' : 'k';
+
+    for (int r = 0; r < 8; r++)
+    {
+        for (int c = 0; c < 8; c++)
+        {
+            if (b[r][c] == king)
+                return isSquareAttacked(b, r, c, !white);
+        }
+    }
+    return false;   // king not found (shouldn't happen)
 }
+
+
+
 
 
 
@@ -154,6 +164,7 @@ bool leavesKingInCheck(const Board& b, int fr, int fc, int tr, int tc)
     return isInCheck(copy, isWhite(b[fr][fc]));
 }
 
+
 // the real "legal move" the GUI should use from now on
 bool isFullyLegal(const Board& b, int fr, int fc, int tr, int tc, const CastleState& cs)
 {
@@ -162,11 +173,27 @@ bool isFullyLegal(const Board& b, int fr, int fc, int tr, int tc, const CastleSt
 
 
 
+
+// when the king in the check is it has any legal move?
 bool hasAnyLegalMove(const Board& b, bool white, const CastleState& cs)
 {
-    // for every square (fr, fc) holding a piece of this color:
-    //     for every destination (tr, tc):
-    //         if (isFullyLegal(b, fr, fc, tr, tc, cs)) return true;
+    for (int fr = 0; fr < 8; fr++)
+    {
+        for (int fc = 0; fc < 8; fc++)
+        {
+            char p = b[fr][fc];
+            if (p == ' ' || isWhite(p) != white) continue;   // skip empty and enemy pieces
+
+            for (int tr = 0; tr < 8; tr++)
+            {
+                for (int tc = 0; tc < 8; tc++)
+                {
+                    if (isFullyLegal(b, fr, fc, tr, tc, cs))
+                        return true;
+                }
+            }
+        }
+    }
     return false;   // no move found
 }
 

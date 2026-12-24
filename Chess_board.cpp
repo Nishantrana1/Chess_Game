@@ -5,6 +5,23 @@
 
 using namespace sf;
 using namespace std;
+
+
+// gives value to each piece
+int pieceValue(char p)
+{
+    switch (tolower(p))
+    {
+        case 'p': return 1;
+        case 'n': return 3;
+        case 'b': return 3;
+        case 'r': return 5;
+        case 'q': return 9;
+    }
+    return 0;   // empty square or king
+}
+
+
 int main() {
   RenderWindow window(VideoMode({680, 780}), "Chess Board");
 
@@ -15,6 +32,10 @@ int main() {
   Text text(font, "", 32);
   text.setFillColor(Color::White);
   text.setPosition({240.f, 20.f});
+
+    // the score text appear on board;
+    Text scoreText(font, "", 22);
+    scoreText.setFillColor(Color::White);
 
 
   // col naming & Raw naming;
@@ -54,6 +75,10 @@ int main() {
 
   // white always start the chess means it's white turn
   bool whiteTurn = true;
+
+
+  int whiteScore = 0;   // points white has captured
+  int blackScore = 0;   // points black has captured
 
 
   // calling the main loop;
@@ -151,9 +176,17 @@ else
             CastleState cs;
             if (isLegalMove(board, selRow, selCol, row, col,cs))
             {
+                // store the captured piece and then convert it into the value;
+                char captured = board[row][col];
+
+
                 board[row][col] = board[selRow][selCol];
                 board[selRow][selCol] = ' ';
-
+                
+                
+                // capture value stored in other player variable;
+                if (whiteTurn) whiteScore += pieceValue(captured);
+                 else           blackScore += pieceValue(captured);
 
 
             // castling: the king moved two squares, so move the rook as well
@@ -279,13 +312,27 @@ else
     }
     // Turn wise text appear at top.
     if (whiteTurn)
-    text.setString("White's turn");
+    text.setString("White's Turn");
     else
-    text.setString("Black's turn");
+    text.setString("Black's Turn");
     if (promoting)
     text.setString("Choose a piece");
 
     window.draw(text);
+
+
+    // show the difference between the score of players;
+    int diff = whiteScore - blackScore;
+    if(diff>0){
+        scoreText.setstring("+"<<to_string(diff));
+        scoreText.setPosition({margin, 745.f});
+    }
+    if(diff<0){
+        scoreText.setstring("+"<<to_string(-diff));
+        scoreText.setPosition({margin, 65.f});
+    }
+    window.draw(scoreText);
+
     window.display();
   }}
 

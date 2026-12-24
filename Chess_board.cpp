@@ -147,6 +147,12 @@ int main() {
 
         bool white = isupper(board[promoRow][promoCol]);
         board[promoRow][promoCol] = white ? (char)toupper(pick) : pick;
+
+        // new promotion gain = new piece value - 1 (the pawn it replaces)
+        if (white) whiteScore += pieceValue(pick) - 1;
+        else       blackScore += pieceValue(pick) - 1;
+
+
         promoting = false;
     }
 }
@@ -178,7 +184,8 @@ else
             {
                 // store the captured piece and then convert it into the value;
                 char captured = board[row][col];
-
+                
+                bool moverIsWhite = isupper(board[selRow][selCol]);
 
                 board[row][col] = board[selRow][selCol];
                 board[selRow][selCol] = ' ';
@@ -324,17 +331,16 @@ else
     // show the difference between the score of players;
     int diff = whiteScore - blackScore;
     if(diff>0){
-        scoreText.setstring("+"<<to_string(diff));
-        scoreText.setPosition({margin, 745.f});
-    }
-    if(diff<0){
-        scoreText.setstring("+"<<to_string(-diff));
-        scoreText.setPosition({margin, 65.f});
-    }
-    window.draw(scoreText);
+        scoreText.setString("+"+to_string(diff));
+        scoreText.setPosition({margin, 745.f});}
+    else if (diff < 0){
+    scoreText.setString("+" + to_string(-diff));
+    scoreText.setPosition({margin, 65.f});}
+    else{
+    scoreText.setString("");}
 
-    window.display();
-  }}
+    window.draw(scoreText);
+    window.display();}}
 
   return 0;
 }

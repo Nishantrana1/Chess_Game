@@ -524,9 +524,6 @@ text.setPosition({340.f, 20.f});
 
 
 
-
-
-
     if (vsComputer && screen == Screen::Playing && !whiteTurn && !promoting && !gameOver)
 {
     Move m = findBestMove(board, cs, false, 3);   // 3 = depth
@@ -544,16 +541,7 @@ text.setPosition({340.f, 20.f});
 }
 
 
-
-
-
-
-
 }// end of main loop
-
-
-
-    
 
 
 

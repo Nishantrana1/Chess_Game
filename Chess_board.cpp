@@ -7,6 +7,19 @@ using namespace sf;
 using namespace std;
 
 
+
+// helper to center text in box
+void centerTextInBox(Text& t, const RectangleShape& box)
+{
+    FloatRect tb = t.getLocalBounds();
+    t.setOrigin({tb.position.x + tb.size.x / 2.f, tb.position.y + tb.size.y / 2.f});
+    FloatRect bb = box.getGlobalBounds();
+    t.setPosition({bb.position.x + bb.size.x / 2.f, bb.position.y + bb.size.y / 2.f});
+}
+
+
+
+
 // gives value to each piece
 int pieceValue(char p)
 {
@@ -42,6 +55,31 @@ int main() {
     enum class Screen { Menu, Playing };
 Screen screen = Screen::Menu;
 string menuMessage = "";
+
+
+
+
+// main menu for the object
+RectangleShape twoPlayerBtn({300.f, 70.f});
+twoPlayerBtn.setPosition({190.f, 300.f});          // (680 - 300) / 2 = 190
+twoPlayerBtn.setFillColor(Color(70, 160, 70));
+
+RectangleShape computerBtn({300.f, 70.f});
+computerBtn.setPosition({190.f, 400.f});
+computerBtn.setFillColor(Color(70, 110, 180));
+
+Text twoPlayerText(font, "Play Two Player", 26);
+Text computerText(font, "Play with Computer", 26);
+centerTextInBox(twoPlayerText, twoPlayerBtn);
+centerTextInBox(computerText, computerBtn);
+
+Text menuTitle(font, "Chess", 64);
+menuTitle.setFillColor(Color::White);
+menuTitle.setOrigin({menuTitle.getLocalBounds().size.x / 2.f, 0.f});
+menuTitle.setPosition({340.f, 120.f});
+
+Text menuInfo(font, "", 22);
+menuInfo.setFillColor(Color(255, 200, 80));
 
 
 
@@ -108,6 +146,10 @@ string menuMessage = "";
   int blackScore = 0;   // points black has captured
 
  CastleState cs;
+
+
+
+
   // calling the main loop;
   while (window.isOpen()) {
 
@@ -115,6 +157,25 @@ string menuMessage = "";
     while (const optional event = window.pollEvent()) {
       if (event->is<Event::Closed>())   
        window.close();
+
+
+
+// handle the menu clicks
+       if (screen == Screen::Menu)
+{
+    if (const auto* m = event->getIf<Event::MouseButtonPressed>())
+    {
+        if (m->button == Mouse::Button::Left)
+        {
+            Vector2f p(m->position);
+            if (twoPlayerBtn.getGlobalBounds().contains(p))
+                screen = Screen::Playing;
+            else if (computerBtn.getGlobalBounds().contains(p))
+                menuMessage = "Computer mode is coming soon!";
+        }
+    }
+    continue;
+}
 
 
 
@@ -214,89 +275,69 @@ string menuMessage = "";
         promoting = false;
     }
 }
-else
+else if (x >= margin && x < margin + 8 * tile &&
+         y >= top && y < top + 8 * tile)
 {
-    
+    int col = (x - margin) / tile;
+    int row = (y - top) / tile;
+
     if (selRow == -1)
     {
+        // nothing selected yet: pick one of your own pieces
         char piece = board[row][col];
         bool isWhitePiece = isupper(piece);
-
         if (piece != ' ' && isWhitePiece == whiteTurn)
         {
             selRow = row;
             selCol = col;
         }
     }
+    else if (row == selRow && col == selCol)
+    {
+        // same square again: cancel
+        selRow = -1;
+        selCol = -1;
+    }
     else
     {
-        if (row == selRow && col == selCol)
+        if (isFullyLegal(board, selRow, selCol, row, col, cs))
         {
-            selRow = -1;
-            selCol = -1;
-        }
-        else
-        {
-           
-            if (isFullyLegal(board, selRow, selCol, row, col,cs))
+            char captured = board[row][col];
+
+            board[row][col] = board[selRow][selCol];
+            board[selRow][selCol] = ' ';
+
+            if (whiteTurn) whiteScore += pieceValue(captured);
+            else           blackScore += pieceValue(captured);
+
+            // castling rook move
+            if (tolower(board[row][col]) == 'k' && abs(col - selCol) == 2)
             {
-                // store the captured piece and then convert it into the value;
-                char captured = board[row][col];
-                
-                bool moverIsWhite = isupper(board[selRow][selCol]);
-
-                board[row][col] = board[selRow][selCol];
-                board[selRow][selCol] = ' ';
-                
-                
-                // capture value stored in other player variable;
-                if (whiteTurn) whiteScore += pieceValue(captured);
-                 else           blackScore += pieceValue(captured);
-
-
-            // castling: the king moved two squares, so move the rook as well
-            if (tolower(board[row][col]) == 'k' && abs(col - selCol) == 2){
-            if (col == 6)   // kingside
-            {
-            board[row][5] = board[row][7];
-            board[row][7] = ' ';}
-            else            // queenside, col == 2
-            {
-            board[row][3] = board[row][0];
-            board[row][0] = ' ';}}
-
-
-
-    //update the "has moved" flags
-    if (selRow == 7 && selCol == 4) cs.wKingMoved = true;
-    if (selRow == 0 && selCol == 4) cs.bKingMoved = true;
-
-    if ((selRow == 7 && selCol == 0) || (row == 7 && col == 0)) cs.wRookAMoved = true;
-    if ((selRow == 7 && selCol == 7) || (row == 7 && col == 7)) cs.wRookHMoved = true;
-    if ((selRow == 0 && selCol == 0) || (row == 0 && col == 0)) cs.bRookAMoved = true;
-    if ((selRow == 0 && selCol == 7) || (row == 0 && col == 7)) cs.bRookHMoved = true;
-
-
-
-
-
-                //promotion check
-                char moved = board[row][col];
-                if ((moved == 'P' && row == 0) || (moved == 'p' && row == 7))
-                {
-                    promoting = true;
-                    promoRow = row;
-                    promoCol = col;
-                }
-                
-                // Switch player
-                whiteTurn = !whiteTurn;
-                if (promoting){
-                text.setString("Choose a piece");}
+                if (col == 6) { board[row][5] = board[row][7]; board[row][7] = ' '; }
+                else          { board[row][3] = board[row][0]; board[row][0] = ' '; }
             }
-            selRow = -1;
-            selCol = -1;
+
+            // has-moved flags
+            if (selRow == 7 && selCol == 4) cs.wKingMoved = true;
+            if (selRow == 0 && selCol == 4) cs.bKingMoved = true;
+            if ((selRow == 7 && selCol == 0) || (row == 7 && col == 0)) cs.wRookAMoved = true;
+            if ((selRow == 7 && selCol == 7) || (row == 7 && col == 7)) cs.wRookHMoved = true;
+            if ((selRow == 0 && selCol == 0) || (row == 0 && col == 0)) cs.bRookAMoved = true;
+            if ((selRow == 0 && selCol == 7) || (row == 0 && col == 7)) cs.bRookHMoved = true;
+
+            // promotion check
+            char moved = board[row][col];
+            if ((moved == 'P' && row == 0) || (moved == 'p' && row == 7))
+            {
+                promoting = true;
+                promoRow = row;
+                promoCol = col;
+            }
+
+            whiteTurn = !whiteTurn;
         }
+        selRow = -1;
+        selCol = -1;
     }
 }
 
@@ -304,7 +345,27 @@ else
         }
     }
 }
- }
+}
+
+
+    } // closes the check  event loop
+
+if (screen == Screen::Menu)
+{
+    window.clear(Color(30, 30, 30));
+    menuInfo.setString(menuMessage);
+    menuInfo.setOrigin({menuInfo.getLocalBounds().size.x / 2.f, 0.f});
+    menuInfo.setPosition({340.f, 500.f});
+
+    window.draw(menuTitle);
+    window.draw(twoPlayerBtn);
+    window.draw(twoPlayerText);
+    window.draw(computerBtn);
+    window.draw(computerText);
+    window.draw(menuInfo);
+    window.display();
+    continue;      // skip everything below (board, status, drawing)
+}
 
 
 
@@ -346,8 +407,6 @@ window.draw(square);
 
 
 
-
-
         // Place the pieces on the Board:
          char piece = board[row][col];
         if (piece == ' ') continue;
@@ -358,6 +417,12 @@ window.draw(square);
         window.draw(sprite);
       }
     }
+
+
+
+
+
+
 
     // the part where a window appear for piece choices
     if (promoting){
@@ -385,6 +450,12 @@ window.draw(square);
     window.draw(sprite);
 }
 }
+
+
+
+
+
+
     // for the col name
     for (int col = 0; col < 8; col++) {
       label.setString(string(1, 'a' + col));
@@ -399,6 +470,11 @@ window.draw(square);
           {margin / 2.f - 5.f, top + row * tile + tile / 2.f - 15.f});
       window.draw(label);
     }
+
+
+
+
+
     // Turn wise text appear at top.
     if (whiteTurn)
     text.setString("White's Turn");
@@ -429,7 +505,7 @@ text.setPosition({340.f, 20.f});
 
     window.draw(newGameButton);
     window.draw(buttonText);
-    window.display();}}
+    window.display();}
 
   return 0;
 }

@@ -1,4 +1,5 @@
 #include<bits/stdc++.h>
+#include<algorithm>
 #include"rules.h"
 using namespace std;
 

@@ -2,6 +2,7 @@
 #include <bits/stdc++.h>
 #include "setup.h"
 #include "rules.h"
+#include "ai.h"
 
 using namespace sf;
 using namespace std;

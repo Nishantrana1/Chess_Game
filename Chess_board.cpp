@@ -38,12 +38,35 @@ int main() {
     scoreText.setFillColor(Color::White);
 
 
+// menu screen
+    enum class Screen { Menu, Playing };
+Screen screen = Screen::Menu;
+string menuMessage = "";
+
+
+
+
+
+
+
   // col naming & Raw naming;
   Text label(font, "", 24);
   label.setFillColor(Color::White);
 
   const float top = 100.f; // space above the board for the title
   const float margin = 40.f; // space for labels
+
+
+
+// new game button
+    RectangleShape newGameButton({130.f, 40.f});
+    newGameButton.setPosition({510.f, 740.f});
+    newGameButton.setFillColor(Color(70, 160, 70));
+
+    Text buttonText(font, "New Game", 20);
+    buttonText.setFillColor(Color::White);
+    buttonText.setPosition({525.f, 750.f});
+
 
 
   // Main board
@@ -92,6 +115,29 @@ int main() {
     while (const optional event = window.pollEvent()) {
       if (event->is<Event::Closed>())   
        window.close();
+
+
+
+       if (const auto* btn = event->getIf<Event::MouseButtonPressed>())
+{
+    if (btn->button == Mouse::Button::Left &&
+        newGameButton.getGlobalBounds().contains(Vector2f(btn->position)))
+    {
+        board = createBoard();
+        cs = CastleState();
+        selRow = -1;
+        selCol = -1;
+        whiteTurn = true;
+        promoting = false;
+        promoRow = -1;
+        promoCol = -1;
+        gameOver = false;
+        gameOverText = "";
+        whiteScore = 0;
+        blackScore = 0;
+    }
+}
+
 
    if (const auto* click = event->getIf<Event::MouseButtonPressed>())
 {
@@ -362,6 +408,9 @@ window.draw(square);
     text.setString("Choose a piece");
     if (gameOver)                          // new, it must come last
     text.setString(gameOverText);
+    FloatRect tb = text.getLocalBounds();
+text.setOrigin({tb.position.x + tb.size.x / 2.f, 0.f});
+text.setPosition({340.f, 20.f});
     window.draw(text);
 
 
@@ -377,6 +426,9 @@ window.draw(square);
     scoreText.setString("");}
 
     window.draw(scoreText);
+
+    window.draw(newGameButton);
+    window.draw(buttonText);
     window.display();}}
 
   return 0;

@@ -227,9 +227,6 @@ void applyMove(Board& b, CastleState& cs, const Move& m)
     if (piece == 'p' && m.tr == 7) b[m.tr][m.tc] = 'q';
 }
 
-
-
-
 vector<Move> generateMoves(const Board& b, bool white, const CastleState& cs)
 {
     vector<Move> moves;
@@ -250,8 +247,6 @@ vector<Move> generateMoves(const Board& b, bool white, const CastleState& cs)
         [&](const Move& m) { return b[m.tr][m.tc] != ' '; });
     return moves;
 }
-
-
 
 
 

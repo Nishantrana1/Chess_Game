@@ -59,8 +59,7 @@ string menuMessage = "";
 
 
 
-// ai feature.
-bool vsComputer = false;
+
 
 
 // main menu for the object
@@ -149,9 +148,15 @@ menuInfo.setFillColor(Color(255, 200, 80));
   int whiteScore = 0;   // points white has captured
   int blackScore = 0;   // points black has captured
 
- CastleState cs;
+ 
+ 
+// call the rules fulle 
+CastleState cs;
 
 
+
+ // ai feature.
+bool vsComputer = false;
 
 
   // calling the main loop;
@@ -515,7 +520,10 @@ text.setPosition({340.f, 20.f});
 
     window.draw(newGameButton);
     window.draw(buttonText);
-    window.display();}
+    window.display();
+
+
+
 
 
 
@@ -535,6 +543,17 @@ text.setPosition({340.f, 20.f});
     }
 }
 
+
+
+
+
+
+
+}// end of main loop
+
+
+
+    
 
 
 

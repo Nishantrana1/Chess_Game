@@ -59,6 +59,9 @@ string menuMessage = "";
 
 
 
+// ai feature.
+bool vsComputer = false;
+
 
 // main menu for the object
 RectangleShape twoPlayerBtn({300.f, 70.f});
@@ -162,7 +165,7 @@ menuInfo.setFillColor(Color(255, 200, 80));
 
 
 // handle the menu clicks
-       if (screen == Screen::Menu)
+if (screen == Screen::Menu)
 {
     if (const auto* m = event->getIf<Event::MouseButtonPressed>())
     {
@@ -170,9 +173,15 @@ menuInfo.setFillColor(Color(255, 200, 80));
         {
             Vector2f p(m->position);
             if (twoPlayerBtn.getGlobalBounds().contains(p))
+            {
+                vsComputer = false;
                 screen = Screen::Playing;
+            }
             else if (computerBtn.getGlobalBounds().contains(p))
-                menuMessage = "Computer mode is coming soon!";
+            {
+                vsComputer = true;
+                screen = Screen::Playing;
+            }
         }
     }
     continue;
@@ -203,7 +212,7 @@ menuInfo.setFillColor(Color(255, 200, 80));
 
    if (const auto* click = event->getIf<Event::MouseButtonPressed>())
 {
-    if (click->button == Mouse::Button::Left && !gameOver)
+    if (click->button == Mouse::Button::Left && !gameOver && !(vsComputer && !whiteTurn))
     {
         float x = click->position.x;
         float y = click->position.y;
@@ -507,6 +516,27 @@ text.setPosition({340.f, 20.f});
     window.draw(newGameButton);
     window.draw(buttonText);
     window.display();}
+
+
+
+    if (vsComputer && screen == Screen::Playing && !whiteTurn && !promoting && !gameOver)
+{
+    Move m = findBestMove(board, cs, false, 3);   // 3 = depth
+    if (m.fr != -1)
+    {
+        char piece    = board[m.fr][m.fc];
+        char captured = board[m.tr][m.tc];
+
+        blackScore += pieceValue(captured);
+        if (piece == 'p' && m.tr == 7) blackScore += pieceValue('q') - 1;
+
+        applyMove(board, cs, m);
+        whiteTurn = true;
+    }
+}
+
+
+
 
   return 0;
 }

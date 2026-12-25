@@ -59,14 +59,28 @@ int minimax(const Board& b, const CastleState& cs, int depth,
             int score = minimax(nb, ncs, depth - 1, alpha, beta, false);
             best  = max(best, score);
             alpha = max(alpha, best);
-            if (beta <= alpha) break;    // prune
+            if (beta <= alpha) break;
         }
         return best;
     }
-    else
+    else{
+    int best = INF;
+
+    for (const Move& m : moves)
     {
-        // YOUR TASK: the mirror image of the branch above
+        Board nb = b;
+        CastleState ncs = cs;
+        applyMove(nb, ncs, m);
+
+        int score = minimax(nb, ncs, depth - 1, alpha, beta, true);
+
+        best  = min(best, score);
+        beta  = min(beta, best);
+
+        if (beta <= alpha) break;  // prune
     }
+
+    return best;}
 }
 
 Move findBestMove(const Board& b, const CastleState& cs, bool white, int depth)

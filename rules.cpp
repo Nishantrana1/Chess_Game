@@ -199,6 +199,59 @@ bool hasAnyLegalMove(const Board& b, bool white, const CastleState& cs)
 
 
 
+// computer think
+void applyMove(Board& b, CastleState& cs, const Move& m)
+{
+    char piece = b[m.fr][m.fc];
+    b[m.tr][m.tc] = piece;
+    b[m.fr][m.fc] = ' ';
+
+    // castling: move the rook too
+    if (tolower(piece) == 'k' && abs(m.tc - m.fc) == 2)
+    {
+        if (m.tc == 6) { b[m.tr][5] = b[m.tr][7]; b[m.tr][7] = ' '; }
+        else           { b[m.tr][3] = b[m.tr][0]; b[m.tr][0] = ' '; }
+    }
+
+    // has-moved flags
+    if (m.fr == 7 && m.fc == 4) cs.wKingMoved = true;
+    if (m.fr == 0 && m.fc == 4) cs.bKingMoved = true;
+    if ((m.fr == 7 && m.fc == 0) || (m.tr == 7 && m.tc == 0)) cs.wRookAMoved = true;
+    if ((m.fr == 7 && m.fc == 7) || (m.tr == 7 && m.tc == 7)) cs.wRookHMoved = true;
+    if ((m.fr == 0 && m.fc == 0) || (m.tr == 0 && m.tc == 0)) cs.bRookAMoved = true;
+    if ((m.fr == 0 && m.fc == 7) || (m.tr == 0 && m.tc == 7)) cs.bRookHMoved = true;
+
+    // the computer always promotes to a queen
+    if (piece == 'P' && m.tr == 0) b[m.tr][m.tc] = 'Q';
+    if (piece == 'p' && m.tr == 7) b[m.tr][m.tc] = 'q';
+}
+
+
+
+
+vector<Move> generateMoves(const Board& b, bool white, const CastleState& cs)
+{
+    vector<Move> moves;
+    for (int fr = 0; fr < 8; fr++)
+        for (int fc = 0; fc < 8; fc++)
+        {
+            char p = b[fr][fc];
+            if (p == ' ' || isWhite(p) != white) continue;
+
+            for (int tr = 0; tr < 8; tr++)
+                for (int tc = 0; tc < 8; tc++)
+                    if (isFullyLegal(b, fr, fc, tr, tc, cs))
+                        moves.push_back({fr, fc, tr, tc});
+        }
+
+    // captures first: this makes alpha-beta prune much more
+    stable_partition(moves.begin(), moves.end(),
+        [&](const Move& m) { return b[m.tr][m.tc] != ' '; });
+    return moves;
+}
+
+
+
 
 
 // main function that call the piece move functions.
